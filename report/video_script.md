@@ -1,6 +1,6 @@
 # Video script (1 min 50 s)
 
-One slide per block, read at about 140 words a minute (262 words). The same text is in the slide notes.
+One slide per block, read at about 140 words a minute (259 words). The same text is in the slide notes.
 
 **Slide 1, 0:00 to 0:12**
 
@@ -20,7 +20,7 @@ Each part comes from proven work. Feedback in words follows Reflexion and Self-R
 
 **Slide 5, 1:15 to 1:40**
 
-We hand in three skills. Autofocus passes 60 of 60 seeds that no run had used, and eucentric height 50 of 60. With no hidden values in its prompts, the factory's first autofocus draft passed 60 of 60 unused seeds. And on 11 skills of known quality, the gates kept all three good ones and stopped every weak one.
+The two hand-in skills pass 78 of 80 seeds that no run had used, and the folder scores 0.341. With no hidden values in its prompts, the factory's first autofocus draft passed 60 of 60 unused seeds. And on 11 skills of known quality, the gates kept all three good ones and stopped every weak one.
 
 **Slide 6, 1:40 to 1:50**
 

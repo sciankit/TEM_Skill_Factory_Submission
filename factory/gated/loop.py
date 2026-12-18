@@ -182,7 +182,7 @@ class Done(BaseNode[State, None, dict]):
         ok = bool(b and b["res"]["passed"])
         if b:                                            # a skill that failed is never called by the hand-in name
             shutil.copy(b["file"], s.out / ("%s.py" % s.task if ok else "%s__not_accepted.py" % s.task))
-        r = {"task": s.task, "accepted": ok, "level": b and b["res"].get("level"), "why": s.stop, "attempts": len(s.attempts), "usd": round(s.led.spent, 2),
+        r = {"task": s.task, "accepted": ok, "why": s.stop, "attempts": len(s.attempts), "usd": round(s.led.spent, 2),
              "best_attempt": b and b["n"], "gate": b and b["res"]["gate"], "summary": b and b["res"]["summary"]}
         (s.out / "result.json").write_text(json.dumps(r, indent=1))
         s.log(json.dumps(r))

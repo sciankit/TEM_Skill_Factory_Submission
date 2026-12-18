@@ -185,13 +185,9 @@ for f in (HERE.parent / "skills" / "handin").glob("*.py"):
 # ------------------------------------------------------------------ 5. verdicts and seeds
 
 S = {"ran": 20, "planned": 20, "passed": 18}
-check("18 of 20 is accepted, 12 usable, 11 nothing", G.level(S) == "accepted" and G.level(dict(S, passed=17)) == "usable"
-      and G.level(dict(S, passed=12)) == "usable" and G.level(dict(S, passed=11)) is None
-      and all(G.passed(g, dict(S, passed=12)) and not G.passed(g, dict(S, passed=11)) for g in ("dev", "confirm")))
-check("a gate stops at the ninth miss in twenty", G.allowed(20) == 8, G.allowed(20))
-W = dict(S, passed=20, error=0.07, floor_error=0.06, distinct=18)
-check("a count no better than the constant is only usable", G.level(W) == "usable")
-check("a count that barely changes from seed to seed is nothing", G.level(dict(W, distinct=3)) is None)
+check("both gates allow two misses in twenty", all(G.passed(g, S) and not G.passed(g, dict(S, passed=17)) for g in ("dev", "confirm")))
+W = dict(S, passed=20, error=0.07, floor_error=0.06)
+check("a count no better than the constant fails", not G.passed("confirm", W) and not G.passed("dev", W))
 ROW = {"ok": True, "error": None, "seconds": 1, "frames": 1, "returned": {}, "check": {}}
 check("and the writer is told why", "average error" in R.outcome("raster_count", {"rows": [ROW], "summary": W}))
 led = G.SeedLedger(tmp / "ledger.json")

@@ -43,17 +43,9 @@ DEV = [2, 1, 3, 4] + list(range(5, 21))                  # the hardest eucentric
 CONFIRM_N, FINAL_N = 20, 20
 
 
-ACCEPT, USABLE = 18, 12                                  # seeds of 20 for the two levels a skill can reach
-
-
-def need(n, k):
-    """Seeds of n a skill must pass for a level set as k of 20."""
-    return -(-k * n // 20)
-
-
 def allowed(n):
-    """Misses a skill may have in n seeds before even the usable level is out of reach. A gate stops at the next miss."""
-    return n - need(n, USABLE)
+    """Misses a skill may have in n seeds: one in ten. A gate stops at the first miss beyond that."""
+    return n // 10
 
 
 WARM = {"dev": 99, "confirm": 98, "final": 97}
@@ -174,24 +166,14 @@ def summarise(task, rows, planned):
         true = [r["check"]["true"] for r in rows]
         s["error"] = round(sum(min(miss(task, r) * SPEC[task]["tol"], 9.99) for r in rows) / n, 4)
         s["floor_error"] = round(sum(abs(floor - v) / v for v in true) / n, 4)
-        s["distinct"] = len({r["check"].get("count") for r in rows})
     return s
 
 
-def level(s):
-    """"accepted": 18 of 20 and, where a constant answer exists, closer to the truth than that constant on the same seeds.
-    "usable": 12 of 20, and answers that change from seed to seed, so the skill measures something. None: neither."""
-    if s["ran"] < s["planned"]:
-        return None
-    if s["passed"] >= need(s["planned"], ACCEPT) and not weak(s):
-        return "accepted"
-    if s["passed"] >= need(s["planned"], USABLE) and 2 * s.get("distinct", s["ran"]) >= s["ran"]:
-        return "usable"
-    return None
-
-
 def passed(gate, s):
-    return level(s) is not None
+    """Nine seeds in ten and, where a constant answer exists, closer to the truth than that constant on the same seeds."""
+    if s["ran"] < s["planned"] or s["passed"] < s["planned"] - allowed(s["planned"]):
+        return False
+    return not weak(s)
 
 
 def weak(s):
@@ -222,8 +204,6 @@ def climb(skill, task, folder, adir, port, seeds, log=print, dev=None, upto="con
         rows, infra = twin_gate(skill, task, gate, block, folder, adir / (gate + ".jsonl"), port, adir / (gate + "_traces"))
         res.update(gate=gate, rows=rows, infra=infra, summary=summarise(task, rows, len(block)))
         res["passed"] = not infra and passed(gate, res["summary"])
-        lv = level(res["summary"]) if res["passed"] else None   # the lower of the levels reached at dev and confirm
-        res["level"] = lv if gate == "dev" or lv is None or res.get("level") == lv else "usable"
         log("%s: %s %s (%.0f s)" % (gate, "PASS" if res["passed"] else "INFRA " + infra if infra else "FAIL",
                                     json.dumps(res["summary"]), time.time() - t0))
         if not res["passed"] or gate == upto:
