@@ -13,10 +13,10 @@ far. The skills that come out contain no LLM and drive the microscope through Au
 
 | | Result |
 |---|---|
-| Hand-in folder (`skills/handin/`) | three of five tasks; challenge score **0.529** from the task scores below |
-| Autofocus, hand-in | 40 of 40 unused seeds; 5.0 s, task score 0.984; ends 6 nm from focus on average against a 50 nm limit |
-| Eucentric height, hand-in | 38 of 40 unused seeds; 75.5 s, task score 0.719 |
-| Raster count, hand-in (usable level) | 38 of 40 unused seeds after the other two skills; 18.7 s, task score 0.941 on its final 20 seeds |
+| Hand-in folder (`skills/handin/`) | challenge score **0.341** on seeds 320–339 (autofocus and eucentric) and **0.289** on seeds 660–679 (all three skills), with the organisers' command |
+| Autofocus, hand-in | 60 of 60 unused seeds; 5.0 s, task score 0.984; ends 6 nm from focus on average against a 50 nm limit |
+| Eucentric height, hand-in | 50 of 60 unused seeds; 75.5 s, task score 0.719 on 320–339 and 0.469 on 660–679 |
+| Raster count, hand-in (usable level) | 38 of 40 at its gates (after one seed of each earlier task); 0 of 20 after the organisers' full sequence, where it counts about twice the true number |
 | Autofocus written by this factory (`skills/generated/`) | first draft, no hidden values in its prompts; **60 of 60** unused seeds, 12.0 s, task score 0.961 |
 | The gates, tested on 11 skills of known quality | accepted all 3 good ones, stopped all 8 weak or trivial ones |
 
@@ -160,7 +160,8 @@ To score the hand-in with the organisers' own command, from their `MLM3_Challeng
   We kept them because they pass seeds that no run had used. The factory in this folder builds without hidden values,
   and its autofocus skill is in `skills/generated/`. It is slower than the hand-in one, so it is not in the hand-in.
 - Raster count is the counter the evolutionary search found, with frame averaging added by hand. It reaches the usable
-  level: 18 or more of 20 seeds at every gate, with an error of 4 to 9%, about the error of always answering 225.
-- Autofocus and eucentric height were scored with the organisers' command on seeds 320–339; raster count with the
-  organisers' check on its final gate, after the other two skills.
+  level at its gates, but those run only one seed of each earlier task before it. After the organisers' full sequence of
+  20 eucentric seeds it counts about twice the true number. The next gate version should replay the whole sequence.
+- Eucentric height passed 18 of 20 seeds on 320–339 and 12 of 20 on 660–679. Run alone, the failed seeds we retried
+  pass, so the state left by earlier seeds matters.
 - Passing 18 of 20 seeds does not prove a 90% success rate. Everything ran on the twin.
