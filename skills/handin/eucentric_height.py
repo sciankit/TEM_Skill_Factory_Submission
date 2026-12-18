@@ -96,6 +96,30 @@ def _scan(m, centre, span, steps, f, win=None):
 
 
 def run(m):
+    """On a failure, put back the beam shift, intensity and magnification, so the next task does not start blind."""
+    dfl = m.optics.deflectors
+    b0, i0, mag0 = Point(x=dfl.beam_shift.x, y=dfl.beam_shift.y), m.optics.intensity, m.optics.magnification.value
+    try:
+        return _run(m)
+    except Exception:
+        dfl.beam_shift, m.optics.intensity, m.optics.magnification.value = b0, i0, mag0
+        raise
+
+
+def _calibrate(m, b0, d):                              # beam-shift response: metres on the camera per metre of shift
+    dfl = m.optics.deflectors
+    dfl.beam_shift = Point(x=float(b0[0]), y=float(b0[1]))
+    p0, cols = _beam(m), []
+    try:
+        for e in (np.array([d, 0.0]), np.array([0.0, d])):
+            dfl.beam_shift = Point(x=float(b0[0] + e[0]), y=float(b0[1] + e[1]))
+            cols.append((_beam(m) - p0) / d)
+    finally:
+        dfl.beam_shift = Point(x=float(b0[0]), y=float(b0[1]))
+    return np.array(cols).T
+
+
+def _run(m):
     if m.detectors.screen.position != "Retracted":
         m.detectors.screen.retract()
     m.optics.focusing.tem.defocus = 0.0
@@ -108,11 +132,10 @@ def run(m):
     m.optics.magnification.value = lo
     m.optics.intensity = SMALL
     b0 = np.array([dfl.beam_shift.x, dfl.beam_shift.y])
-    p0, d, cols = _beam(m), 0.3e-6, []
-    for e in (np.array([d, 0.0]), np.array([0.0, d])):
-        dfl.beam_shift = Point(x=float(b0[0] + e[0]), y=float(b0[1] + e[1]))
-        cols.append((_beam(m) - p0) / d)
-    a = np.array(cols).T
+    try:
+        a = _calibrate(m, b0, 0.3e-6)
+    except RuntimeError:                               # the 0.3 um step moved the beam off the camera: a smaller one
+        a = _calibrate(m, b0, 0.1e-6)
     b = _centre(m, a, b0)
     m.optics.magnification.value = mid
     m.optics.intensity = INTENSITY
