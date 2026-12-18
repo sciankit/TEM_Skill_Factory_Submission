@@ -46,6 +46,7 @@ report/
   tem_skill_factory_report.pdf     two-page summary (also .docx)
   tem_skill_factory_slides.pptx    six slides, with the video script in the notes
   video_script.md                  1 min 50 s video script, timed per slide
+  youtube_description.md           title, description and chapters for the video
   figures/                         the two figures shown here
 skills/
   handin/                          the skills to score: tem_autofocus.py, eucentric_height.py, raster_count.py
