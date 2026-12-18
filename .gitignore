@@ -1,0 +1,7 @@
+factory/.env
+factory/.venv
+factory/third_party/
+factory/runs/
+factory/seed_ledger.*
+factory/bench/.pydeps/
+__pycache__/

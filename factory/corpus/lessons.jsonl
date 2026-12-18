@@ -1,0 +1,1 @@
+{"id": 1, "status": "kept", "text": "Before building a multi-step method on a feature detector, confirm on the first lit frame that it finds enough features at that sampling and exposure, and raise sampling or average frames until it does.", "from": "raster_count"}

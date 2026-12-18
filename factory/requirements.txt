@@ -1,0 +1,5 @@
+# The factory's own Python (3.12). Skills and the twin run on EDMORE's Python, which the desktop app installs.
+anthropic==2.21.0
+pydantic==2.14.4
+pydantic-ai-slim[anthropic]==2.82.0
+pydantic-graph==2.82.0
