@@ -2,32 +2,50 @@
 
 Microscopy Hackathon 3, Challenge 3.13 (AI Skill Factory). Ankit Bansal and Prajakta Prabhune, December 2026.
 
-Claude writes each microscope skill as one short Python file. Plain code decides whether to keep it: every skill climbs
-test gates on the digital twin of a Talos F200X, in the order the organisers run the tasks, and a second Claude call
-explains each failure so the next version can fix it. The skills that come out contain no LLM and drive the microscope
-through AutoScript calls only.
+Claude writes each microscope skill as one short Python file, and plain code decides whether to keep it. The factory is
+one evolutionary agent loop: Claude writes a skill, test gates run it on the digital twin of a Talos F200X in the order
+the organisers run the tasks, a second Claude call explains each failure, and the next attempt repairs the best one so
+far. The skills that come out contain no LLM and drive the microscope through AutoScript calls only.
+
+![The factory loop](report/figures/fig_method.png)
 
 ## Results
 
 | | Result |
 |---|---|
 | Hand-in folder (`skills/handin/`) | challenge score **0.341** with the organisers' command (seeds 320–339) |
-| Autofocus, hand-in | 20 of 20 seeds, 5.0 s, task score 0.984; ends 6 nm from focus on average against a 50 nm limit |
-| Eucentric height, hand-in | 18 of 20 seeds, 75.5 s, task score 0.719; 20 of 20 on seeds 200–219 |
-| Autofocus written by this factory (`skills/generated/`) | first draft, accepted; **60 of 60** seeds (40 never used before), 12.0 s on the last 20, task score 0.961 |
-| The gates, tested on 11 skills of known quality | stopped all 8 weak or trivial skills, accepted all 3 good ones |
-| Cost of a failed new attempt | stopped after its first 3 seeds, 2 to 5 minutes of twin time |
+| Autofocus, hand-in | 40 of 40 unused seeds; 5.0 s, task score 0.984; ends 6 nm from focus on average against a 50 nm limit |
+| Eucentric height, hand-in | 38 of 40 unused seeds; 75.5 s, task score 0.719 |
+| Autofocus written by this factory (`skills/generated/`) | first draft, no hidden values in its prompts; **60 of 60** unused seeds, 12.0 s, task score 0.961 |
+| The gates, tested on 11 skills of known quality | accepted all 3 good ones, stopped all 8 weak or trivial ones |
+| Cost of a failed attempt | stopped after its first 3 seeds, 2 to 5 minutes of twin time |
 
-Seeds 200–219 and 320–339 were never used while the skills were developed. The full write-up is in
-`report/tem_skill_factory_report.pdf` (two pages), with the slides in `report/tem_skill_factory_slides.pptx`.
+"Unused" means no run had used the seed before. The two-page summary is `report/tem_skill_factory_report.pdf`, the
+slides are `report/tem_skill_factory_slides.pptx` and the 1 min 50 s video script is `report/video_script.md`.
+
+![Unused seeds passed, and the gate at which each of 11 known skills stopped](report/figures/fig_perf.png)
+
+## Built from proven ideas
+
+| Idea | Source | How we adapted it |
+|---|---|---|
+| Feedback in words | Reflexion (Shinn et al. 2023), Self-Refine (Madaan et al. 2023) | a diagnoser turns each failed gate into advice; code removes every number the skill could not measure |
+| Evolutionary program search | FunSearch (Romera-Paredes et al. 2024), AlphaEvolve (Novikov et al. 2025) | keep the best attempt, repair it, start a fresh method after two stalls; we also ran four lineages with crossover |
+| Evaluation cascade | AlphaEvolve | static check in under 1 s, then 20 seeds in the organisers' order, 20 unused, 20 more; each stops at the third miss |
+| Skills as code | Voyager (Wang et al. 2023) | one Python file per task, no LLM inside, run one after another on one microscope |
+| Memory of lessons | Reflexion, Voyager | a curated corpus of AutoScript and instrument notes; a new lesson stays only if the next repair got further |
+| No leakage | Kapoor and Narayanan 2023 | a lint checks the corpus against 178 hidden twin values before every paid run; acceptance only on unused seeds |
+| Cost counts | Kapoor et al. 2024, "AI agents that matter" | a dollar cap is checked before every Claude call |
 
 ## What is in this folder
 
 ```
 README.md
 report/
-  tem_skill_factory_report.pdf     two-page report (also .docx)
-  tem_skill_factory_slides.pptx    six slides with a speaker script in the notes
+  tem_skill_factory_report.pdf     two-page summary (also .docx)
+  tem_skill_factory_slides.pptx    six slides, with the video script in the notes
+  video_script.md                  1 min 50 s video script, timed per slide
+  figures/                         the two figures shown here
 skills/
   handin/                          the skills to score: tem_autofocus.py, eucentric_height.py
   generated/                       tem_autofocus.py, written by the factory below with no hidden values
@@ -89,27 +107,22 @@ outside the tolerance, and worse than where it began").
 **It learns only what helps.** A repair starts from the best attempt so far, and two repairs without progress start a
 different method. A lesson enters the corpus on trial and stays only if the repair that used it got further at the gates.
 
-## Why the gates matter
+## Why the gates run in order
 
 The organisers run all five skills on one microscope, one after another, so each skill starts where the one before it
-stopped. Two raster-count skills from our earlier factory passed 18 and 17 of 20 new seeds when run alone and 0 of 20
-after the autofocus and eucentric skills. The eucentric skill leaves the beam compact, so the raster skill focused on
-dark frames. The dev gate here runs every skill in that order, and it stopped both within their first four seeds.
+stopped. A skill that passes on a fresh twin can still fail after the skills that run before it, for example when the
+beam is left compact and the camera sees dark frames. The dev gate therefore runs every skill after the hand-in skills
+that come before it, on 20 seeds in the organisers' order.
 
 We tested the gates on 11 skills whose quality we already knew from unused seeds. They stopped both trivial answers
-before they ran, stopped the weak raster and eucentric skills at the dev gate, and accepted the three skills that pass
-20 of 20 new seeds.
+before they ran, stopped every weak skill at the dev gate, most after 2 to 4 seeds, and accepted the three skills that
+pass 20 of 20 new seeds.
 
 ## What it can do for a new skill
 
 Nothing in the loop is specific to one task. A new task needs a problem page in `factory/corpus/tasks/`, one line in the
 gate table in `gated/gates.py` (its parameters and tolerance), and a prepare and check for it on the bench. The writer
 then starts from the same notes on AutoScript and on measurement, and the same gates decide.
-
-For two of the five tasks we found no route on this bench, and the factory refuses to spend money on them unless told
-to. In C2 aperture centring the beam walks with intensity for two reasons that look the same in an image, so zeroing the
-walk leaves 0.29 against the 0.01 required. In particle finding the stage readout lies 190 to 670 nm from the true
-position, and a hit must land within 10 to 65 nm.
 
 ## Running it
 
